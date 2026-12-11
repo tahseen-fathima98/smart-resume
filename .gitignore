@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-*/
 /out/
 
 # production
@@ -42,3 +43,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ...but the example file documenting the variables is meant to be committed
+!.env.example
+
+# personal files that are not part of the app (resumes, application emails, messages)
+*.pdf
+/*.docx
+/*.doc
+/*.txt
+/*-Resume*.html
+/Resume-*.html
+/Email-*
+/LinkedIn-*

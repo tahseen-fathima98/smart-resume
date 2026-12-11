@@ -23,6 +23,8 @@
   --warn-soft: #fbf3e2;
   --shadow-sm: 0 1px 2px rgba(20, 20, 25, 0.05);
   --shadow-md: 0 4px 16px rgba(20, 20, 25, 0.07);
+  --shadow-lg: 0 18px 50px rgba(20, 20, 40, 0.14);
+  --ring: 0 0 0 3px var(--accent-soft);
 }
 
 :root[data-theme='dark'] {
@@ -46,6 +48,7 @@
   --warn-soft: #2a2314;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.5);
 }
 
 * {
@@ -59,7 +62,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
@@ -112,7 +115,16 @@ body {
   font-size: 0.9rem;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .btn:disabled {
@@ -123,6 +135,7 @@ body {
 .btn-primary {
   background: var(--accent);
   color: #fff;
+  box-shadow: 0 1px 2px rgba(67, 56, 202, 0.35);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -130,14 +143,15 @@ body {
 }
 
 .btn-outline {
-  background: transparent;
+  background: var(--bg-raised);
   border-color: var(--border-strong);
   color: var(--text);
 }
 
+/* A quiet fill on hover keeps secondary actions calm next to the one primary button. */
 .btn-outline:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent-text);
+  background: var(--bg-muted);
+  border-color: var(--text-faint);
 }
 
 .btn-ghost {
@@ -152,6 +166,10 @@ body {
 
 .btn-success {
   background: var(--success);
+  color: #fff;
+}
+
+:root[data-theme='dark'] .btn-success {
   color: #05230f;
 }
 
@@ -310,15 +328,183 @@ body {
   animation: spin 0.7s linear infinite;
 }
 
-/* Print */
+/* Resume page: fixed A4-wide pages, shared by the on-screen preview and the printed PDF */
+
+.resume-sheet {
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.resume-page {
+  /* --r-accent is set per document; the tints below are derived from it. */
+  --r-soft: color-mix(in srgb, var(--r-accent) 10%, white);
+  --r-line: color-mix(in srgb, var(--r-accent) 28%, white);
+  --r-strong: color-mix(in srgb, var(--r-accent) 80%, black);
+  position: relative;
+  width: 210mm;
+  min-height: 296.5mm;
+  background: #fff;
+  color: #1f2937;
+  font-family: Inter, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+.resume-page[data-font='serif'] {
+  font-family: Merriweather, Georgia, 'Times New Roman', serif;
+}
+
+.resume-page[data-font='humanist'] {
+  font-family: Lato, 'Segoe UI', Calibri, sans-serif;
+}
+
+.resume-page .font-display {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.resume-page .font-serif {
+  font-family: Merriweather, Georgia, 'Times New Roman', serif;
+}
+
+.resume-page .font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, 'Liberation Mono', monospace;
+}
+
+.resume-page * {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Re-applies a block's padding on every page it is split across, so page 2 keeps its top margin. */
+.r-frag {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Print: only the print-only copy of the resume is shown (see PrintRoot). */
+
+.print-root {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  width: 210mm;
+  pointer-events: none;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
 
 @media print {
+  html,
   body {
+    margin: 0 !important;
     background: #fff !important;
-    color: #111 !important;
   }
 
-  .no-print {
+  body > *:not(.print-root) {
     display: none !important;
   }
+
+  .print-root {
+    position: static;
+    left: auto;
+    width: 210mm;
+  }
+}
+
+/* Placeholder lines shown while an AI suggestion is being written. */
+.skeleton {
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--bg-muted) 25%, var(--border) 50%, var(--bg-muted) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
+/* Native dropdowns: one consistent look with a chevron, instead of each browser's own arrow. */
+select.input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.25rem;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239797a1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+}
+
+/* Collapsible control groups */
+.control-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.control-group > summary:hover {
+  background: var(--bg-muted);
+  border-radius: 12px;
+}
+
+.control-group[open] > summary:hover {
+  border-radius: 12px 12px 0 0;
+}
+
+/* Template gallery cards */
+.template-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.template-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.template-card:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.template-card[data-selected='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.menu-item:hover:not(:disabled),
+.menu-item:focus-visible {
+  background: var(--bg-muted);
+  outline: none;
+}
+
+.input:hover:not(:focus):not(:disabled),
+.textarea:hover:not(:focus):not(:disabled) {
+  border-color: var(--text-faint);
+}
+
+/* Ledger template: numbered section headings (01, 02, ...) */
+.resume-page .ledger {
+  counter-reset: ledger-section;
+}
+
+.resume-page .ledger .ledger-h {
+  counter-increment: ledger-section;
+}
+
+.resume-page .ledger .ledger-h::before {
+  content: counter(ledger-section, decimal-leading-zero);
+  color: var(--r-accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
 }
