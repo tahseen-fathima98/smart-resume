@@ -87,9 +87,31 @@ import '@fontsource/crimson-pro/latin-600.css'
 import '@fontsource/crimson-pro/latin-700.css'
 import './globals.css'
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined)
+const description = 'Create a polished, recruiter-ready resume with Resumyth. Customize your resume and download it as a PDF.'
+
 export const metadata: Metadata = {
-  title: 'Resumyth · Resume Builder',
-  description: 'Build a polished, recruiter-ready resume in minutes and download it as a PDF.'
+  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
+  title: 'Resumyth | Resume Builder',
+  description,
+  applicationName: 'Resumyth',
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    siteName: 'Resumyth',
+    title: 'Resumyth | Resume Builder',
+    description,
+    url: '/',
+    images: [{ url: '/social-preview.png', width: 1731, height: 909, alt: 'Resumyth — your story, ready for opportunity' }]
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Resumyth | Resume Builder',
+    description,
+    images: ['/social-preview.png']
+  },
+  robots: { index: true, follow: true }
 }
 
 export const viewport: Viewport = {
